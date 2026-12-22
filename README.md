@@ -70,7 +70,6 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest tests -q
 @techreport{codirlasu2026roinfl,
   author      = {Codirlașu, Adrian},
   title       = {Prognoza Hibridă Econometric--ML a Inflației în România pe Orizontul 12--24 Luni},
-  institution = {RO-INFL/BNR Inflation Forecasting Project},
   year        = {2026},
   url         = {https://adicodirlasu.github.io/ro-inflation-model/},
   note        = {Hierarchical MinT-Shrink & Conformal ACI Pipeline}

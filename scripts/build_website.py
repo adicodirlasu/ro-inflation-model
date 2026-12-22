@@ -1487,7 +1487,6 @@ APP_JS = """(function () {
       "@techreport{codirlasu2026roinfl,",
       "  author      = {Codirlașu, Adrian},",
       titleLine,
-      "  institution = {RO-INFL/BNR Inflation Forecasting Project},",
       "  year        = {2026},",
       "  url         = {https://adicodirlasu.github.io/ro-inflation-model/},",
       "  note        = {Hierarchical MinT-Shrink & Conformal ACI Pipeline}",
@@ -2182,7 +2181,6 @@ def _build_index_html(bundle: dict[str, Any]) -> str:
         <pre class="bib-box" id="bibText">@techreport{{codirlasu2026roinfl,
   author      = {{Codirlașu, Adrian}},
   title       = {{Prognoza Hibridă Econometric--ML a Inflației în România pe Orizontul 12--24 Luni}},
-  institution = {{RO-INFL/BNR Inflation Forecasting Project}},
   year        = {{2026}},
   url         = {{https://adicodirlasu.github.io/ro-inflation-model/}},
   note        = {{Hierarchical MinT-Shrink &amp; Conformal ACI Pipeline}}

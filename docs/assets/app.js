@@ -89,7 +89,6 @@
       "@techreport{codirlasu2026roinfl,",
       "  author      = {Codirlașu, Adrian},",
       titleLine,
-      "  institution = {RO-INFL/BNR Inflation Forecasting Project},",
       "  year        = {2026},",
       "  url         = {https://adicodirlasu.github.io/ro-inflation-model/},",
       "  note        = {Hierarchical MinT-Shrink & Conformal ACI Pipeline}",
