@@ -102,6 +102,7 @@ def test_charts_data_json_valid(tmp_path: Path) -> None:
         pack = charts[lang]
         assert set(pack["static"].keys()) == {
             "fig_scen_ipc_core",
+            "fig_scen_ipc_level_a12",
             "fig_scen_serv_hicp",
             "fig_scen_deltas",
             "fig_aci_cov",
@@ -123,6 +124,13 @@ def test_charts_data_json_valid(tmp_path: Path) -> None:
     dual_fig = charts["ro"]["static"]["fig_scen_ipc_core"]
     assert all(ann.get("showarrow") is False for ann in dual_fig["layout"]["annotations"])
     assert any(tr.get("showlegend") is False for tr in dual_fig["data"])
+
+    # Verifica prezenta graficului de nivel IPC/A12 si a tuturor celor 24 de luni in tabelul lunar
+    html_text = (docs_dir / "index.html").read_text(encoding="utf-8")
+    assert 'id="fig_scen_ipc_level_a12"' in html_text
+    assert "165.62" in html_text
+    for period in sim_data["periods"]:
+        assert period in html_text, f"Lipseste luna {period} din tabelul IPC lunar"
 
     n_periods = len(sim_data["periods"])
     assert n_periods == 24

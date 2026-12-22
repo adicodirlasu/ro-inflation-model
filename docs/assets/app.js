@@ -107,6 +107,7 @@
     const pack = CHARTS_BY_LANG[currentLang] || CHARTS_BY_LANG.ro;
     if (tabId === "t-scen") {
       renderPlot("fig_scen_ipc_core", pack.static.fig_scen_ipc_core);
+      renderPlot("fig_scen_ipc_level_a12", pack.static.fig_scen_ipc_level_a12);
       renderPlot("fig_scen_serv_hicp", pack.static.fig_scen_serv_hicp);
       renderPlot("fig_scen_deltas", pack.static.fig_scen_deltas);
     } else if (tabId === "t-fan") {

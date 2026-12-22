@@ -265,6 +265,42 @@ def _load_bundle(reports_dir: Path, data_dir: Path) -> dict[str, Any]:
         else:
             history_yoy[col] = {"periods": [], "values": []}
 
+    # Serii realizate pentru nivelul indicelui IPC (2020=100), A12 si ancora ultimei luni observate
+    ipc_history_level: dict[str, list[Any]] = {"periods": [], "values": []}
+    ipc_history_a12: dict[str, list[Any]] = {"periods": [], "values": []}
+    ipc_anchor: dict[str, Any] = {
+        "period": "N/A",
+        "index_level": float("nan"),
+        "mom_pct": float("nan"),
+        "yoy": float("nan"),
+        "a12": float("nan"),
+    }
+    if "IPC_TOTAL_INDEX" in panel.columns:
+        ipc_s = panel["IPC_TOTAL_INDEX"].dropna()
+        if not ipc_s.empty:
+            ipc_mom = 100.0 * (ipc_s / ipc_s.shift(1) - 1.0)
+            ipc_yoy = 100.0 * (ipc_s / ipc_s.shift(12) - 1.0)
+            ipc_a12 = 100.0 * (ipc_s.rolling(12).mean() / ipc_s.rolling(12).mean().shift(12) - 1.0)
+            lvl_cut = ipc_s[ipc_s.index >= pd.Period("2022-01", freq="M")]
+            a12_cut = ipc_a12.dropna()
+            a12_cut = a12_cut[a12_cut.index >= pd.Period("2022-01", freq="M")]
+            ipc_history_level = {
+                "periods": [str(p) for p in lvl_cut.index],
+                "values": [round(float(v), 4) for v in lvl_cut.values],
+            }
+            ipc_history_a12 = {
+                "periods": [str(p) for p in a12_cut.index],
+                "values": [round(float(v), 4) for v in a12_cut.values],
+            }
+            last_p = ipc_s.index[-1]
+            ipc_anchor = {
+                "period": str(last_p),
+                "index_level": float(ipc_s.loc[last_p]),
+                "mom_pct": float(ipc_mom.loc[last_p]) if pd.notna(ipc_mom.loc[last_p]) else float("nan"),
+                "yoy": float(ipc_yoy.loc[last_p]) if pd.notna(ipc_yoy.loc[last_p]) else float("nan"),
+                "a12": float(ipc_a12.loc[last_p]) if pd.notna(ipc_a12.loc[last_p]) else float("nan"),
+            }
+
     def _last_val(col: str) -> tuple[str, float]:
         if col not in panel.columns:
             return ("N/A", float("nan"))
@@ -315,6 +351,9 @@ def _load_bundle(reports_dir: Path, data_dir: Path) -> dict[str, Any]:
     return {
         "meta": meta,
         "history_yoy": history_yoy,
+        "ipc_history_level": ipc_history_level,
+        "ipc_history_a12": ipc_history_a12,
+        "ipc_anchor": ipc_anchor,
         "eurron_last": eurron_last,
         "wage_last": wage_last,
         "cfa_last": cfa_last,
@@ -471,6 +510,111 @@ def _make_dual_scenario_fig(bundle: dict[str, Any], targets: tuple[str, str], la
         shapes=shapes,
         annotations=annotations,
         margin={"l": 54, "r": 20, "t": 68, "b": 78},
+    )
+    return {"data": traces, "layout": layout}
+
+
+def _make_ipc_level_a12_fig(bundle: dict[str, Any], lang: str) -> dict[str, Any]:
+    cmp_df = bundle["cmp_df"]
+    traces: list[dict[str, Any]] = []
+    hist_label = "Realizat (IST)" if lang == "ro" else "Realized (History)"
+    bnr_label = "Țintă BNR 2.5% (±1 pp)" if lang == "ro" else "NBR Target 2.5% (±1 pp)"
+
+    panels = [
+        ("index_level", bundle["ipc_history_level"], "x", "y"),
+        ("a12", bundle["ipc_history_a12"], "x2", "y2"),
+    ]
+    for idx, (col, hist, ax_x, ax_y) in enumerate(panels, start=1):
+        h_p = hist["periods"]
+        h_v = hist["values"]
+        traces.append(
+            {
+                "type": "scatter",
+                "mode": "lines",
+                "name": hist_label,
+                "legendgroup": "history",
+                "showlegend": idx == 1,
+                "x": h_p,
+                "y": h_v,
+                "line": {"color": "#0F2942", "width": 2.4},
+                "xaxis": ax_x,
+                "yaxis": ax_y,
+            }
+        )
+        last_p, last_v = (h_p[-1], h_v[-1]) if h_p else (None, None)
+        for sc in SCENARIO_ORDER:
+            sub = cmp_df[(cmp_df["scenario"] == sc) & (cmp_df["target"] == "IPC_TOTAL_INDEX")].sort_values("period")
+            xs = sub["period"].astype(str).tolist()
+            ys = sub[col].astype(float).tolist()
+            if last_p is not None and last_v is not None and xs and xs[0] > last_p:
+                xs = [last_p] + xs
+                ys = [last_v] + ys
+            dash = "solid" if sc == "baseline" else ("dash" if sc == "adverse_energy" else "dot")
+            traces.append(
+                {
+                    "type": "scatter",
+                    "mode": "lines",
+                    "name": SCENARIO_LABELS[lang][sc],
+                    "legendgroup": sc,
+                    "showlegend": idx == 1,
+                    "x": xs,
+                    "y": ys,
+                    "line": {"color": SCENARIO_COLORS[sc], "width": 2.6 if sc == "baseline" else 2.2, "dash": dash},
+                    "xaxis": ax_x,
+                    "yaxis": ax_y,
+                }
+            )
+
+    traces.append(
+        {
+            "type": "scatter",
+            "mode": "lines",
+            "name": bnr_label,
+            "x": [None],
+            "y": [None],
+            "line": {"color": "#2E7D32", "width": 1.6, "dash": "dash"},
+            "xaxis": "x2",
+            "yaxis": "y2",
+        }
+    )
+
+    title = (
+        "Valorile IPC Total pe scenarii: Nivel Indice (2020 = 100) & Inflație Medie Anuală (A12 %)"
+        if lang == "ro"
+        else "Headline CPI Scenario Values: Index Level (2020 = 100) & 12M Average Inflation (A12 %)"
+    )
+    sub_left = "Nivel Indice IPC (2020 = 100)" if lang == "ro" else "Headline CPI Index Level (2020 = 100)"
+    sub_right = "Inflație Medie Anuală IPC (A12 %)" if lang == "ro" else "12M Average CPI Inflation (A12 %)"
+    annotations = [
+        {
+            "text": f"<b>{sub_left}</b>",
+            "xref": "paper",
+            "yref": "paper",
+            "x": 0.22,
+            "y": 1.05,
+            "showarrow": False,
+            "font": {"size": 12.5, "color": "#0B1F33"},
+        },
+        {
+            "text": f"<b>{sub_right}</b>",
+            "xref": "paper",
+            "yref": "paper",
+            "x": 0.78,
+            "y": 1.05,
+            "showarrow": False,
+            "font": {"size": 12.5, "color": "#0B1F33"},
+        },
+    ]
+    layout = _base_layout(
+        title,
+        height=410,
+        xaxis={"domain": [0.0, 0.465], "tickangle": -25, "nticks": 10},
+        xaxis2={"domain": [0.535, 1.0], "tickangle": -25, "nticks": 10},
+        yaxis={"title": "Indice (2020 = 100)" if lang == "ro" else "Index (2020 = 100)", "anchor": "x"},
+        yaxis2={"title": "A12 (%)", "anchor": "x2"},
+        shapes=_bnr_target_shapes("x2", "y2"),
+        annotations=annotations,
+        margin={"l": 58, "r": 20, "t": 68, "b": 78},
     )
     return {"data": traces, "layout": layout}
 
@@ -995,6 +1139,7 @@ def _build_charts_payload(bundle: dict[str, Any]) -> dict[str, Any]:
         out[lang] = {
             "static": {
                 "fig_scen_ipc_core": _make_dual_scenario_fig(bundle, ("IPC_TOTAL_INDEX", "CORE2_AJUSTAT_INDEX"), lang, title_1),
+                "fig_scen_ipc_level_a12": _make_ipc_level_a12_fig(bundle, lang),
                 "fig_scen_serv_hicp": _make_dual_scenario_fig(bundle, ("CORE_SERV_INDEX", "RO_HICP_INDEX"), lang, title_2),
                 "fig_scen_deltas": _make_scenario_deltas_fig(bundle, lang),
                 "fig_aci_cov": _make_aci_coverage_fig(bundle, lang),
@@ -1068,6 +1213,54 @@ def _build_scenario_table_rows(bundle: dict[str, Any]) -> str:
                 f"<td>{d:.2f}% <span class=\"delta-dn\">({d - b:+.2f} pp)</span></td>"
                 f"<td>{band_str}</td></tr>"
             )
+    return "\n".join(rows)
+
+
+def _build_ipc_monthly_table_rows(bundle: dict[str, Any]) -> str:
+    """Genereaza randurile tabelului lunar complet cu valorile IPC (indice, MoM, YoY, A12) pe cele 3 scenarii."""
+    cmp_df = bundle["cmp_df"]
+    ipc_df = cmp_df[cmp_df["target"] == "IPC_TOTAL_INDEX"].copy()
+    anchor = bundle["ipc_anchor"]
+    rows: list[str] = []
+
+    if anchor.get("period") and anchor["period"] != "N/A" and math.isfinite(anchor["index_level"]):
+        a_p = _esc(anchor["period"])
+        a_idx = f"{anchor['index_level']:.2f}"
+        a_mom = f"{anchor['mom_pct']:+.2f}%" if math.isfinite(anchor["mom_pct"]) else "—"
+        a_yoy = f"{anchor['yoy']:.2f}%" if math.isfinite(anchor["yoy"]) else "—"
+        a_a12 = f"{anchor['a12']:.2f}%" if math.isfinite(anchor["a12"]) else "—"
+        rows.append(
+            f"<tr class=\"row-anchor\">"
+            f"<td><code>{a_p}</code> <span class=\"ro\">(Realizat)</span><span class=\"en\">(Actual)</span></td>"
+            f"<td>{a_idx}</td><td>{a_mom}</td><td>{a_yoy}</td><td>{a_a12}</td>"
+            f"<td>—</td><td>—</td><td>—</td><td>—</td>"
+            f"<td>—</td><td>—</td><td>—</td><td>—</td>"
+            f"</tr>"
+        )
+
+    by_sc = {
+        sc: ipc_df[ipc_df["scenario"] == sc].set_index(ipc_df[ipc_df["scenario"] == sc]["period"].astype(str))
+        for sc in SCENARIO_ORDER
+    }
+    for p_str in bundle["fc_periods"]:
+        cells = [f"<td><code>{_esc(p_str)}</code></td>"]
+        for sc in SCENARIO_ORDER:
+            df_s = by_sc[sc]
+            if p_str in df_s.index:
+                r = df_s.loc[p_str]
+                idx_v = float(r["index_level"])
+                mom_v = float(r["mom_pct"])
+                yoy_v = float(r["yoy"])
+                a12_v = float(r["a12"])
+                cells.append(
+                    f"<td><b>{idx_v:.2f}</b></td>"
+                    f"<td>{mom_v:+.2f}%</td>"
+                    f"<td><b>{yoy_v:.2f}%</b></td>"
+                    f"<td>{a12_v:.2f}%</td>"
+                )
+            else:
+                cells.append("<td>—</td><td>—</td><td>—</td><td>—</td>")
+        rows.append("<tr>" + "".join(cells) + "</tr>")
     return "\n".join(rows)
 
 
@@ -1317,6 +1510,14 @@ th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: r
 th { background: #F1F5F9; color: var(--navy); font-weight: 700; }
 th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
 tr:hover td { background: #F8FAFC; }
+th.th-group-base { text-align: center !important; background: #DBEAFE; color: #1E3A5F; border-left: 2px solid #93C5FD; }
+th.th-group-adv { text-align: center !important; background: #FEE2E2; color: #7F1D1D; border-left: 2px solid #FCA5A5; }
+th.th-group-dis { text-align: center !important; background: #DCFCE7; color: #14532D; border-left: 2px solid #86EFAC; }
+tr.row-anchor td { background: #EFF6FF; font-weight: 700; color: var(--navy); border-bottom: 2px solid #93C5FD; }
+.ipc-monthly-table td:nth-child(2), .ipc-monthly-table th:nth-child(2) { text-align: right; }
+.ipc-monthly-table td:nth-child(2), .ipc-monthly-table th.sep-base { border-left: 2px solid #CBD5E1; }
+.ipc-monthly-table td:nth-child(6), .ipc-monthly-table th.sep-adv { border-left: 2px solid #FECACA; }
+.ipc-monthly-table td:nth-child(10), .ipc-monthly-table th.sep-dis { border-left: 2px solid #BBF7D0; }
 
 .delta-up { color: #B91C1C; font-weight: 600; }
 .delta-dn { color: #166534; font-weight: 600; }
@@ -1505,6 +1706,7 @@ APP_JS = """(function () {
     const pack = CHARTS_BY_LANG[currentLang] || CHARTS_BY_LANG.ro;
     if (tabId === "t-scen") {
       renderPlot("fig_scen_ipc_core", pack.static.fig_scen_ipc_core);
+      renderPlot("fig_scen_ipc_level_a12", pack.static.fig_scen_ipc_level_a12);
       renderPlot("fig_scen_serv_hicp", pack.static.fig_scen_serv_hicp);
       renderPlot("fig_scen_deltas", pack.static.fig_scen_deltas);
     } else if (tabId === "t-fan") {
@@ -1771,6 +1973,7 @@ def _build_index_html(bundle: dict[str, Any]) -> str:
         serv_gain_pct = 0.0
 
     scen_rows = _build_scenario_table_rows(bundle)
+    ipc_monthly_rows = _build_ipc_monthly_table_rows(bundle)
     oos_rows = _build_oos_stats_rows(bundle)
     basket_rows = _build_basket_rows(bundle)
     mint_rows = _build_mint_rows(bundle)
@@ -1869,6 +2072,7 @@ def _build_index_html(bundle: dict[str, Any]) -> str:
 
       <div id="t-scen" class="tab-pane active">
         <div class="panel"><div id="fig_scen_ipc_core"></div></div>
+        <div class="panel"><div id="fig_scen_ipc_level_a12"></div></div>
         <div class="panel"><div id="fig_scen_serv_hicp"></div></div>
         <div class="panel"><div id="fig_scen_deltas"></div></div>
         <div class="panel">
@@ -1886,6 +2090,27 @@ def _build_index_html(bundle: dict[str, Any]) -> str:
                 </tr>
               </thead>
               <tbody>{scen_rows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><span class="ro">Valorile Lunare ale IPC Total pe Scenarii (Indice 2020=100, MoM %, YoY %, A12 %)</span><span class="en">Monthly Headline CPI Scenario Values (Index 2020=100, MoM %, YoY %, A12 %)</span></h3>
+          <div class="table-wrap">
+            <table class="ipc-monthly-table">
+              <thead>
+                <tr>
+                  <th rowspan="2"><span class="ro">Perioadă</span><span class="en">Period</span></th>
+                  <th colspan="4" class="th-group-base">Baseline</th>
+                  <th colspan="4" class="th-group-adv"><span class="ro">Stres Advers Energie</span><span class="en">Adverse Energy</span></th>
+                  <th colspan="4" class="th-group-dis"><span class="ro">Dezinflație Rapidă</span><span class="en">Fast Disinflation</span></th>
+                </tr>
+                <tr>
+                  <th class="sep-base"><span class="ro">Indice</span><span class="en">Index</span></th><th>MoM</th><th>YoY</th><th>A12</th>
+                  <th class="sep-adv"><span class="ro">Indice</span><span class="en">Index</span></th><th>MoM</th><th>YoY</th><th>A12</th>
+                  <th class="sep-dis"><span class="ro">Indice</span><span class="en">Index</span></th><th>MoM</th><th>YoY</th><th>A12</th>
+                </tr>
+              </thead>
+              <tbody>{ipc_monthly_rows}</tbody>
             </table>
           </div>
         </div>
