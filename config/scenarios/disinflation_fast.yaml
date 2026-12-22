@@ -1,0 +1,18 @@
+scenario_name: "disinflation_fast"
+horizon_months: 24
+target_band:
+  bnr_target_pct: 2.5
+  tolerance_pp: 1.0
+
+exogenous_assumptions:
+  brent_usd_bbl_24m_anchor: 62.0
+  ttf_eur_mwh_24m_anchor: 24.0
+  eurron_annual_drift_pct: 0.0
+  brent_shock_pct: -15.0
+  ttf_shock_pct: -20.0
+  eex_shock_pct: -15.0
+  matif_shock_pct: -8.0
+  eurron_shock_pct: -1.0
+  cfa_shift_pp: -1.0
+  shock_ramp_months: 3
+  notes: "Scenariu favorabil de dezinflatie rapida (-15% Brent, -20% TTF, -15% EEX, curs stabil si -1.0 pp anticipatii)."

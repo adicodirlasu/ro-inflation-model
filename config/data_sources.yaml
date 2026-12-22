@@ -1,0 +1,57 @@
+onedrive_macro_dir: "/Users/adicodirlasu/Library/CloudStorage/OneDrive-Personal/My Work/Professional/AI/Codex/Date Macro"
+
+local_files:
+  monthly_csv: "Date_macro_financiare.csv"
+  daily_csv: "Date_macro_financiare_zilnic.csv"
+  macro_xlsx: "Date_macro_financiare.xlsx"
+  opcom_daily_xlsx: "Preturi_zilnice_energie_OPCOM.xlsx"
+  opcom_forward_xlsx: "Preturi_zilnice_contracte_termen_OPCOM.xlsx"
+  bnr_bonds_xlsx: "Preturi_zilnice_titluri_stat_BNR.xlsx"
+
+gdrive:
+  root_folder_id: "1MObkfOEdRVbw3wzDjiyPqAiFX-PdIOQ_"
+  subfolders:
+    date_inflatie_manual: "1bpuLDC8TrLKgd51VvDrfYYtMI4bl7fxr"
+    data_eex_refinitiv: "1KR5p2w9LijXWH1QxDROQlgKvCHMDjSUX"
+    data_eex: "11vzPD3m8m59v8gVDNUlJXR7xfYsDsP8p"
+    data_opcom: "1OQFxK-LEQ6CUjGis-UkL_cyf6MEMMIJZ"
+    sector_bancar: "1vVO3h6U9ZYw2yzt2KXK7fOYuNtgY-dzz"
+    executie_bugetara: "1HrvuvuYhW0_iwr9ekoEcubKoO29OVQ_B"
+    sector_extern: "1hjxCgGV06RzUW8X323u1AY9oDWOu_x15"
+
+ecb:
+  fx_base_url: "https://data-api.ecb.europa.eu/service/data/EXR"
+
+eurostat:
+  base_url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+  geo: "RO"
+  since_period: "2005-01"
+  hicp_dataset: "prc_hicp_minr"
+  hicp_weights_dataset: "prc_hicp_inw"
+  hicp_coicop18_codes:
+    - "CP00"
+    - "TOT_X_NRG_FOOD"
+    - "TOT_X_NRG_FOOD_NP"
+    - "IGD_NNRG"
+    - "SERV"
+    - "FOOD_P"
+    - "FOOD_NP"
+    - "NRG"
+  surveys_datasets:
+    - "ei_bsco_m"
+    - "ei_bsin_m_r2"
+    - "ei_bsrt_m_r2"
+    - "ei_bsse_m_r2"
+
+bnr:
+  fx_current_xml: "https://www.bnr.ro/nbrfxrates.xml"
+  fx_yearly_xml_template: "https://www.bnr.ro/files/xml/years/nbrfxrates{year}.xml"
+
+ins_tempo:
+  base_url: "http://statistici.insse.ro:8077/tempo-ins"
+  matrices:
+    ipc_avg: "IPC101A"
+    ipc_mom: "IPC102A"
+    ipc_ytd: "IPC103A"
+    ipc_yoy: "IPC104A"
+    ipc_base: "IPC105A"

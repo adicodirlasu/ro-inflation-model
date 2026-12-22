@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>RO-INFL / BNR — Model de Prognoză a Inflației în România (12–24 Luni)</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="assets/plotly.min.js" defer></script>
+  <script src="assets/charts_data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body class="lang-ro">
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">RO-INFL / BNR <span class="tag"><span class="ro">ROMÂNIA</span><span class="en">ROMANIA</span></span></a>
+      <div class="nav-links">
+        <a href="#top"><span class="ro">Sumar</span><span class="en">Summary</span></a>
+        <a href="#dashboard"><span class="ro">Dashboard Interactiv</span><span class="en">Interactive Dashboard</span></a>
+        <a href="#simulator"><span class="ro">Simulator Șocuri</span><span class="en">Shock Simulator</span></a>
+        <a href="#metodologie"><span class="ro">Metodologie &amp; Validare</span><span class="en">Methodology &amp; Validation</span></a>
+        <a href="#descarcari"><span class="ro">Research Paper &amp; Descărcări</span><span class="en">Research Paper &amp; Downloads</span></a>
+        <a class="gh-btn" href="https://github.com/adicodirlasu/ro-inflation-model" target="_blank" rel="noopener">GitHub Repo</a>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="btnLangRo">RO</button>
+          <button type="button" class="lang-btn" id="btnLangEn">EN</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-badges">
+        <span class="hbadge ok"><span class="ro">Coerență MinT-Shrink: 0.00 pp (max pre: 3.05 pp)</span><span class="en">MinT-Shrink Coherence: 0.00 pp (max pre: 3.05 pp)</span></span>
+        <span class="hbadge gold"><span class="ro">8 Componente BNR + LightGBM Nativ + BVAR-SV + ACI Conformal</span><span class="en">8 NBR Components + Native LightGBM + BVAR-SV + Conformal ACI</span></span>
+        <span class="hbadge"><span class="ro">Date Live: INS, BNR, Eurostat, BCE, EEX, CFA România</span><span class="en">Live Data: INS, NBR, Eurostat, ECB, EEX, CFA Romania</span></span>
+        <span class="hbadge"><span class="ro">Actualizat: 2026-12-15 | Ultim IPC: 2026-10 | Orizont: 2026-11–2028-10</span><span class="en">Updated: 2026-12-15 | Latest CPI: 2026-10 | Horizon: 2026-11–2028-10</span></span>
+      </div>
+      <h1><span class="ro">Model Hibrid de Prognoză a Inflației în România (RO-INFL / BNR)</span><span class="en">Hybrid Inflation Forecasting Model for Romania (RO-INFL / NBR)</span></h1>
+      <p class="lead">
+        <span class="ro">Platformă operațională lunară pe orizontul 12–24 luni ce combină structura oficială BNR (8 componente IPC + punte IAPC), modele econometrice și de machine learning cu constrângeri de monotonicitate, reconciliere ierarhică exactă MinT-Shrink și benzi predictive calibrate Conformal ACI.</span>
+        <span class="en">Monthly operational 12–24 month inflation forecasting platform combining the official NBR decomposition (8 CPI components + HICP bridge), econometric and monotone machine learning models, exact MinT-Shrink hierarchical reconciliation, and Adaptive Conformal Inference (ACI) uncertainty bands.</span>
+      </p>
+      <div class="cta-row">
+        <a class="cta primary" href="#dashboard"><span class="ro">Explorează Dashboard-ul Interactiv</span><span class="en">Explore Interactive Dashboard</span></a>
+        <a class="cta secondary" href="downloads/Research_Paper_Inflatie_Romania_12_24M.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Research Paper (PDF)</span><span class="en">Download Research Paper (PDF)</span></a>
+        <a class="cta outline" href="downloads/Prezentare_Model_Inflatie_Romania.pptx" download><span class="ro">Descarcă Prezentare (PPTX)</span><span class="en">Download Presentation (PPTX)</span></a>
+        <a class="cta outline" href="https://github.com/adicodirlasu/ro-inflation-model" target="_blank" rel="noopener"><span class="ro">Cod Sursă GitHub (adicodirlasu)</span><span class="en">GitHub Source Code (adicodirlasu)</span></a>
+      </div>
+      <div class="kpi-hero-grid">
+        <div class="kpi-hero-card">
+          <div class="lbl"><span class="ro">Ancoră Istorică (2026-10)</span><span class="en">Historical Anchor (2026-10)</span></div>
+          <div class="val"><span class="ro">IPC 6.95% | CORE2 6.42%</span><span class="en">CPI 6.95% | CORE2 6.42%</span></div>
+          <div class="sub"><span class="ro">CORE Servicii 11.12% | IAPC 6.98% | EUR/RON 5.345</span><span class="en">CORE Services 11.12% | HICP 6.98% | EUR/RON 5.345</span></div>
+        </div>
+        <div class="kpi-hero-card sky">
+          <div class="lbl"><span class="ro">Scenariul Baseline (2027-12 → 2028-10)</span><span class="en">Baseline Scenario (2027-12 → 2028-10)</span></div>
+          <div class="val"><span class="ro">IPC 5.45% → 4.69%</span><span class="en">CPI 5.45% → 4.69%</span></div>
+          <div class="sub"><span class="ro">CORE2 5.92% → 5.33% | ACI 90% (2027-12): [-5.82%, 23.05%]</span><span class="en">CORE2 5.92% → 5.33% | ACI 90% (2027-12): [-5.82%, 23.05%]</span></div>
+        </div>
+        <div class="kpi-hero-card red">
+          <div class="lbl"><span class="ro">Stres Advers Energie (2027-12 → 2028-10)</span><span class="en">Adverse Energy Stress (2027-12 → 2028-10)</span></div>
+          <div class="val"><span class="ro">IPC 5.98% → 4.98%</span><span class="en">CPI 5.98% → 4.98%</span></div>
+          <div class="sub"><span class="ro">+0.53 pp vs. Baseline (2027-12) | Brent +25%, TTF +40%, FX +4%</span><span class="en">+0.53 pp vs. Baseline (2027-12) | Brent +25%, TTF +40%, FX +4%</span></div>
+        </div>
+        <div class="kpi-hero-card green">
+          <div class="lbl"><span class="ro">Dezinflație Rapidă &amp; Validare OOS</span><span class="en">Fast Disinflation &amp; OOS Validation</span></div>
+          <div class="val"><span class="ro">IPC 5.10% → 4.51%</span><span class="en">CPI 5.10% → 4.51%</span></div>
+          <div class="sub"><span class="ro">-0.35 pp vs. Base | Theil's U (h=12): 0.86 | Servicii -38.5% vs. UCSV</span><span class="en">-0.35 pp vs. Base | Theil's U (h=12): 0.86 | Services -38.5% vs. UCSV</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="sec" id="dashboard">
+      <h2 class="sec-title"><span class="ro">1. Dashboard Interactiv — Prognoze, Scenarii și Explicabilitate (24 Luni)</span><span class="en">1. Interactive Dashboard — Forecasts, Scenarios &amp; Explainability (24 Months)</span></h2>
+      <p class="sec-sub"><span class="ro">Explorează scenariile reconciliate MinT-Shrink, conurile de incertitudine Conformal ACI, contribuțiile pe cele 8 componente BNR, Grouped SHAP, IRF-urile BVAR-SV și auditul out-of-sample (2018–2026-09).</span><span class="en">Explore MinT-Shrink reconciled scenarios, Conformal ACI uncertainty fans, 8 NBR component contributions, Grouped SHAP blocks, BVAR-SV impulse responses, and out-of-sample validation (2018–2026-09).</span></p>
+
+      <div class="tab-bar" id="dashTabs">
+        <button type="button" class="tab-btn active" data-tab="t-scen"><span class="ro">Scenarii 24 Luni</span><span class="en">24M Scenarios</span></button>
+        <button type="button" class="tab-btn" data-tab="t-fan"><span class="ro">Fan Charts ACI</span><span class="en">ACI Fan Charts</span></button>
+        <button type="button" class="tab-btn" data-tab="t-decomp"><span class="ro">Componente BNR &amp; SHAP</span><span class="en">NBR Components &amp; SHAP</span></button>
+        <button type="button" class="tab-btn" data-tab="t-irf"><span class="ro">IRF BVAR-SV &amp; Istoric</span><span class="en">BVAR-SV IRFs &amp; Hist. Decomp.</span></button>
+        <button type="button" class="tab-btn" data-tab="t-val"><span class="ro">Validare OOS &amp; MinT</span><span class="en">OOS Validation &amp; MinT</span></button>
+      </div>
+
+      <div id="t-scen" class="tab-pane active">
+        <div class="panel"><div id="fig_scen_ipc_core"></div></div>
+        <div class="panel"><div id="fig_scen_serv_hicp"></div></div>
+        <div class="panel"><div id="fig_scen_deltas"></div></div>
+        <div class="panel">
+          <h3><span class="ro">Tablou Comparativ pe Date Cheie (2026-11–2028-10, YoY %)</span><span class="en">Key Dates Scenario Comparison Table (2026-11–2028-10, YoY %)</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="ro">Indicator</span><span class="en">Target</span></th>
+                  <th><span class="ro">Perioadă</span><span class="en">Period</span></th>
+                  <th>Baseline</th>
+                  <th><span class="ro">Stres Advers Energie (Δ)</span><span class="en">Adverse Energy (Δ)</span></th>
+                  <th><span class="ro">Dezinflație Rapidă (Δ)</span><span class="en">Fast Disinflation (Δ)</span></th>
+                  <th><span class="ro">Bandă ACI 90% (Baseline)</span><span class="en">ACI 90% Band (Baseline)</span></th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>2026-12</code></td><td><b>7.13%</b></td><td>7.37% <span class="delta-up">(+0.24 pp)</span></td><td>6.98% <span class="delta-dn">(-0.15 pp)</span></td><td>[6.41%, 8.15%]</td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>2027-06</code></td><td><b>6.46%</b></td><td>7.07% <span class="delta-up">(+0.61 pp)</span></td><td>6.05% <span class="delta-dn">(-0.41 pp)</span></td><td>[1.46%, 13.37%]</td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>2027-12</code></td><td><b>5.45%</b></td><td>5.98% <span class="delta-up">(+0.53 pp)</span></td><td>5.10% <span class="delta-dn">(-0.35 pp)</span></td><td>[-5.82%, 23.05%]</td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>2028-06</code></td><td><b>4.90%</b></td><td>5.21% <span class="delta-up">(+0.31 pp)</span></td><td>4.72% <span class="delta-dn">(-0.18 pp)</span></td><td>[-6.36%, 22.50%]</td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>2028-10</code></td><td><b>4.69%</b></td><td>4.98% <span class="delta-up">(+0.29 pp)</span></td><td>4.51% <span class="delta-dn">(-0.18 pp)</span></td><td>[-6.57%, 22.30%]</td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>2026-12</code></td><td><b>6.40%</b></td><td>6.42% <span class="delta-up">(+0.03 pp)</span></td><td>6.38% <span class="delta-dn">(-0.02 pp)</span></td><td>[5.85%, 7.26%]</td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>2027-06</code></td><td><b>6.08%</b></td><td>6.41% <span class="delta-up">(+0.33 pp)</span></td><td>5.87% <span class="delta-dn">(-0.21 pp)</span></td><td>[2.06%, 11.64%]</td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>2027-12</code></td><td><b>5.92%</b></td><td>6.52% <span class="delta-up">(+0.61 pp)</span></td><td>5.55% <span class="delta-dn">(-0.36 pp)</span></td><td>[-2.63%, 18.75%]</td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>2028-06</code></td><td><b>5.58%</b></td><td>6.15% <span class="delta-up">(+0.57 pp)</span></td><td>5.23% <span class="delta-dn">(-0.35 pp)</span></td><td>[-4.00%, 18.42%]</td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>2028-10</code></td><td><b>5.33%</b></td><td>5.87% <span class="delta-up">(+0.54 pp)</span></td><td>4.98% <span class="delta-dn">(-0.35 pp)</span></td><td>[-4.96%, 18.16%]</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>2026-12</code></td><td><b>11.16%</b></td><td>11.27% <span class="delta-up">(+0.12 pp)</span></td><td>11.07% <span class="delta-dn">(-0.09 pp)</span></td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>2027-06</code></td><td><b>8.62%</b></td><td>9.47% <span class="delta-up">(+0.85 pp)</span></td><td>8.00% <span class="delta-dn">(-0.62 pp)</span></td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>2027-12</code></td><td><b>7.46%</b></td><td>8.95% <span class="delta-up">(+1.48 pp)</span></td><td>6.39% <span class="delta-dn">(-1.07 pp)</span></td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>2028-06</code></td><td><b>6.95%</b></td><td>8.39% <span class="delta-up">(+1.44 pp)</span></td><td>5.89% <span class="delta-dn">(-1.06 pp)</span></td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>2028-10</code></td><td><b>6.65%</b></td><td>8.02% <span class="delta-up">(+1.37 pp)</span></td><td>5.63% <span class="delta-dn">(-1.03 pp)</span></td><td>—</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>2026-12</code></td><td><b>7.13%</b></td><td>7.22% <span class="delta-up">(+0.10 pp)</span></td><td>7.06% <span class="delta-dn">(-0.06 pp)</span></td><td>[6.51%, 7.96%]</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>2027-06</code></td><td><b>6.69%</b></td><td>7.03% <span class="delta-up">(+0.34 pp)</span></td><td>6.46% <span class="delta-dn">(-0.22 pp)</span></td><td>[2.81%, 11.24%]</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>2027-12</code></td><td><b>5.75%</b></td><td>6.13% <span class="delta-up">(+0.38 pp)</span></td><td>5.51% <span class="delta-dn">(-0.24 pp)</span></td><td>[-1.95%, 16.88%]</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>2028-06</code></td><td><b>5.40%</b></td><td>5.66% <span class="delta-up">(+0.26 pp)</span></td><td>5.24% <span class="delta-dn">(-0.16 pp)</span></td><td>[-2.29%, 16.68%]</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>2028-10</code></td><td><b>5.37%</b></td><td>5.63% <span class="delta-up">(+0.25 pp)</span></td><td>5.20% <span class="delta-dn">(-0.17 pp)</span></td><td>[-2.33%, 16.94%]</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="t-fan" class="tab-pane">
+        <div class="panel">
+          <div class="controls">
+            <label for="fanScenSelect"><span class="ro">Selectați scenariul pentru conurile Conformal ACI:</span><span class="en">Select scenario for Conformal ACI fan charts:</span></label>
+            <select id="fanScenSelect">
+              <option value="baseline">Baseline</option>
+              <option value="adverse_energy">Stres Advers Energie</option>
+              <option value="disinflation_fast">Dezinflație Rapidă</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div><div id="fig_fan_ipc"></div></div>
+            <div><div id="fig_fan_core2"></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div id="fig_fan_hicp"></div></div>
+          <div class="panel"><div id="fig_aci_cov"></div></div>
+        </div>
+      </div>
+
+      <div id="t-decomp" class="tab-pane">
+        <div class="panel">
+          <div class="controls">
+            <label for="compScenSelect"><span class="ro">Scenariu pentru decompunerea contabilă BNR (8 componente):</span><span class="en">Scenario for NBR accounting decomposition (8 components):</span></label>
+            <select id="compScenSelect">
+              <option value="baseline">Baseline</option>
+              <option value="adverse_energy">Stres Advers Energie</option>
+              <option value="disinflation_fast">Dezinflație Rapidă</option>
+            </select>
+          </div>
+          <div id="fig_comp_contrib"></div>
+        </div>
+        <div class="panel">
+          <div class="controls">
+            <label for="shapHorSelect"><span class="ro">Orizont Grouped SHAP (7 blocuri economice, IPC Total):</span><span class="en">Grouped SHAP horizon (7 economic blocks, Headline CPI):</span></label>
+            <select id="shapHorSelect">
+              <option value="3">h = 3M</option>
+              <option value="12" selected="selected">h = 12M</option>
+              <option value="24">h = 24M</option>
+            </select>
+          </div>
+          <div id="fig_shap_blocks"></div>
+        </div>
+      </div>
+
+      <div id="t-irf" class="tab-pane">
+        <div class="panel">
+          <div class="controls">
+            <label for="irfSelect"><span class="ro">Selectați șocul structural BVAR-SV (orizont 24 luni):</span><span class="en">Select BVAR-SV structural shock (24-month horizon):</span></label>
+            <select id="irfSelect">
+              <option value="EURRON">Curs EUR/RON (+3%)</option>
+              <option value="BRENT">Petrol Brent (+15 USD/bbl, +20%)</option>
+              <option value="RO_NET_WAGE">Salarii nete (+2%)</option>
+              <option value="ROBOR_3M">Dobândă ROBOR 3M (+100 bps)</option>
+            </select>
+          </div>
+          <div id="fig_irf_box"></div>
+        </div>
+        <div class="panel"><div id="fig_bvar_hd"></div></div>
+      </div>
+
+      <div id="t-val" class="tab-pane">
+        <div class="panel">
+          <div class="controls">
+            <label for="oosTargetSelect"><span class="ro">Țintă pentru evaluarea out-of-sample (2018–2026-09):</span><span class="en">Target for out-of-sample evaluation (2018–2026-09):</span></label>
+            <select id="oosTargetSelect">
+              <option value="IPC_TOTAL_INDEX">IPC Total</option>
+              <option value="CORE2_AJUSTAT_INDEX">CORE2 Ajustat</option>
+              <option value="CORE_SERV_INDEX">CORE Servicii</option>
+              <option value="RO_HICP_INDEX">IAPC România</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div><div id="fig_oos_rmse"></div></div>
+            <div><div id="fig_oos_regime"></div></div>
+          </div>
+        </div>
+        <div class="panel"><div id="fig_mint_audit"></div></div>
+        <div class="panel">
+          <h3><span class="ro">Tabel Teste Statistice &amp; Validare OOS (2018–2026-09)</span><span class="en">Statistical Tests &amp; OOS Validation Table (2018–2026-09)</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="ro">Țintă</span><span class="en">Target</span></th>
+                  <th>Model</th>
+                  <th><span class="ro">Orizont</span><span class="en">Horizon</span></th>
+                  <th>N</th>
+                  <th>RMSE</th>
+                  <th>AO 12M</th>
+                  <th>Theil's U</th>
+                  <th>DM-HLN p</th>
+                  <th>GW p</th>
+                  <th>PT Hit</th>
+                  <th>CRPS</th>
+                  <th>MCS 90%</th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=1M</td><td>105</td><td><b>0.548</b></td><td>0.585</td><td><span class="delta-dn"><b>0.937</b></span></td><td>0.153</td><td>0.327</td><td>78.1%</td><td>0.253</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=3M</td><td>103</td><td><b>1.257</b></td><td>1.320</td><td><span class="delta-dn"><b>0.952</b></span></td><td>0.496</td><td>0.077</td><td>70.9%</td><td>0.615</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=6M</td><td>100</td><td><b>2.307</b></td><td>2.330</td><td><span class="delta-dn"><b>0.990</b></span></td><td>0.952</td><td>0.184</td><td>71.0%</td><td>1.167</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=12M</td><td>94</td><td><b>4.828</b></td><td>5.083</td><td><span class="delta-dn"><b>0.950</b></span></td><td>0.808</td><td>0.322</td><td>77.7%</td><td>2.691</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=18M</td><td>88</td><td><b>5.395</b></td><td>6.493</td><td><span class="delta-dn"><b>0.831</b></span></td><td>0.389</td><td>0.416</td><td>73.9%</td><td>3.187</td><td><span class="pill-warn">NU</span></td></tr>
+<tr><td><b><span class="ro">IPC Total</span><span class="en">Headline CPI</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=24M</td><td>82</td><td><b>5.584</b></td><td>7.227</td><td><span class="delta-dn"><b>0.773</b></span></td><td>0.258</td><td>0.403</td><td>65.9%</td><td>3.407</td><td><span class="pill-warn">NU</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=1M</td><td>105</td><td><b>0.325</b></td><td>0.307</td><td><span class="delta-up"><b>1.059</b></span></td><td>0.483</td><td>0.604</td><td>81.0%</td><td>0.171</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=3M</td><td>103</td><td><b>0.814</b></td><td>0.851</td><td><span class="delta-dn"><b>0.956</b></span></td><td>0.609</td><td>0.180</td><td>75.7%</td><td>0.430</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=6M</td><td>100</td><td><b>1.643</b></td><td>1.786</td><td><span class="delta-dn"><b>0.920</b></span></td><td>0.517</td><td>0.083</td><td>71.0%</td><td>0.916</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=12M</td><td>94</td><td><b>3.948</b></td><td>4.152</td><td><span class="delta-dn"><b>0.951</b></span></td><td>0.764</td><td>0.155</td><td>45.7%</td><td>2.373</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=18M</td><td>88</td><td><b>4.941</b></td><td>5.259</td><td><span class="delta-dn"><b>0.940</b></span></td><td>0.750</td><td>0.191</td><td>35.2%</td><td>3.110</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE2 Ajustat</span><span class="en">Adjusted CORE2</span></b></td><td><code>ENS_MINT_RECONCILED</code></td><td>h=24M</td><td>82</td><td><b>5.387</b></td><td>5.704</td><td><span class="delta-dn"><b>0.944</b></span></td><td>0.803</td><td>0.278</td><td>30.5%</td><td>3.458</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=1M</td><td>105</td><td><b>0.405</b></td><td>0.356</td><td><span class="delta-up"><b>1.140</b></span></td><td>—</td><td>—</td><td>80.0%</td><td>0.207</td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=3M</td><td>103</td><td><b>0.893</b></td><td>0.775</td><td><span class="delta-up"><b>1.152</b></span></td><td>—</td><td>—</td><td>72.8%</td><td>0.475</td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=6M</td><td>100</td><td><b>1.374</b></td><td>1.281</td><td><span class="delta-up"><b>1.072</b></span></td><td>—</td><td>—</td><td>79.0%</td><td>0.763</td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=12M</td><td>94</td><td><b>2.170</b></td><td>2.621</td><td><span class="delta-dn"><b>0.828</b></span></td><td>—</td><td>—</td><td>79.8%</td><td>1.189</td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=18M</td><td>88</td><td><b>2.981</b></td><td>3.205</td><td><span class="delta-dn"><b>0.930</b></span></td><td>—</td><td>—</td><td>71.6%</td><td>1.701</td><td>—</td></tr>
+<tr><td><b><span class="ro">CORE Servicii</span><span class="en">CORE Services</span></b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>h=24M</td><td>82</td><td><b>3.680</b></td><td>3.404</td><td><span class="delta-up"><b>1.081</b></span></td><td>—</td><td>—</td><td>62.2%</td><td>2.185</td><td>—</td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=1M</td><td>105</td><td><b>0.387</b></td><td>0.475</td><td><span class="delta-dn"><b>0.814</b></span></td><td>0.026</td><td>0.023</td><td>81.0%</td><td>0.203</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=3M</td><td>104</td><td><b>0.933</b></td><td>1.137</td><td><span class="delta-dn"><b>0.821</b></span></td><td>0.054</td><td>0.161</td><td>80.8%</td><td>0.481</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=6M</td><td>101</td><td><b>1.563</b></td><td>1.978</td><td><span class="delta-dn"><b>0.790</b></span></td><td>0.033</td><td>0.124</td><td>86.1%</td><td>0.801</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=12M</td><td>95</td><td><b>3.264</b></td><td>4.250</td><td><span class="delta-dn"><b>0.768</b></span></td><td>0.111</td><td>0.295</td><td>82.1%</td><td>1.754</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=18M</td><td>89</td><td><b>4.165</b></td><td>5.476</td><td><span class="delta-dn"><b>0.761</b></span></td><td>0.148</td><td>0.328</td><td>79.8%</td><td>2.299</td><td><span class="pill-pass">DA (90%)</span></td></tr>
+<tr><td><b><span class="ro">IAPC România</span><span class="en">Romania HICP</span></b></td><td><code>ENS_HORIZON_BLEND</code></td><td>h=24M</td><td>83</td><td><b>4.517</b></td><td>6.142</td><td><span class="delta-dn"><b>0.736</b></span></td><td>0.120</td><td>0.329</td><td>75.9%</td><td>2.553</td><td><span class="pill-pass">DA (90%)</span></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="simulator">
+      <h2 class="sec-title"><span class="ro">2. Simulator Interactiv de Șocuri Inflaționiste (BVAR-SV)</span><span class="en">2. Interactive Inflation Shock Simulator (BVAR-SV)</span></h2>
+      <p class="sec-sub"><span class="ro">Ajustați șocurile macroeconomice exogene pentru a simula în timp real traiectoria IPC Total pornind strict de la funcțiile de răspuns la impuls (IRF) estimate de modelul BVAR-SV peste scenariul Baseline.</span><span class="en">Adjust exogenous macro shocks to simulate Headline CPI paths in real time using the exact impulse response functions (IRFs) estimated by the BVAR-SV model layered onto the Baseline forecast.</span></p>
+      <div class="sim-grid">
+        <div class="panel">
+          <h3><span class="ro">Parametri Șocuri Exogene</span><span class="en">Exogenous Shock Parameters</span></h3>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc curs EUR/RON (%)</span><span class="en">EUR/RON FX shock (%)</span></span><span id="valFx">+0.0%</span></div>
+            <input type="range" id="slFx" min="-5.0" max="15.0" step="0.5" value="0.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc petrol Brent (%)</span><span class="en">Brent oil shock (%)</span></span><span id="valBrent">+0%</span></div>
+            <input type="range" id="slBrent" min="-30" max="50" step="5" value="0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc salarii nete (%)</span><span class="en">Net wages shock (%)</span></span><span id="valWage">+0.0%</span></div>
+            <input type="range" id="slWage" min="-4.0" max="8.0" step="0.5" value="0.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span><span class="ro">Șoc dobândă ROBOR 3M (bps)</span><span class="en">ROBOR 3M rate shock (bps)</span></span><span id="valRobor">+0 bps</span></div>
+            <input type="range" id="slRobor" min="-200" max="300" step="25" value="0" />
+          </div>
+          <div>
+            <button type="button" class="btn" id="btnBase"><span class="ro">Preset: Baseline</span><span class="en">Preset: Baseline</span></button>
+            <button type="button" class="btn red" id="btnAdv"><span class="ro">Preset: Stres Energie</span><span class="en">Preset: Energy Stress</span></button>
+            <button type="button" class="btn green" id="btnDis"><span class="ro">Preset: Dezinflație</span><span class="en">Preset: Disinflation</span></button>
+          </div>
+          <hr class="sim-divider" />
+          <div class="sim-summary">
+            <div><b><span class="ro">Rezultat Simulat IPC Total (YoY):</span><span class="en">Simulated Headline CPI (YoY):</span></b></div>
+            <div><span class="ro">Orizont 6 luni:</span><span class="en">6-month horizon:</span> <b id="simH6">—</b></div>
+            <div><span class="ro">Orizont 12 luni:</span><span class="en">12-month horizon:</span> <b id="simH12">—</b></div>
+            <div><span class="ro">Orizont 24 luni:</span><span class="en">24-month horizon:</span> <b id="simH24">—</b></div>
+            <div><span class="ro">Maxim pe 24M:</span><span class="en">24M peak:</span> <b id="simPeak">—</b></div>
+            <div><span class="ro">Diferență la 12M vs. Baseline:</span><span class="en">12M delta vs. Baseline:</span> <b id="simDelta12">—</b></div>
+          </div>
+        </div>
+        <div class="panel"><div id="fig_sim_main"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="metodologie">
+      <h2 class="sec-title"><span class="ro">3. Metodologie, Arhitectură și Structura Coșului IPC</span><span class="en">3. Methodology, Architecture &amp; CPI Basket Structure</span></h2>
+      <p class="sec-sub"><span class="ro">Arhitectură hibridă pe 4 straturi, aliniată cu practicile băncilor centrale și actualizată automat lunar.</span><span class="en">Four-layer hybrid architecture aligned with central bank forecasting practices and refreshed automatically every month.</span></p>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <h4><span class="ro">Stratul 1–2 — BNR Bottom-Up &amp; Econometrie</span><span class="en">Layers 1–2 — NBR Bottom-Up &amp; Econometrics</span></h4>
+          <ul>
+            <li><span class="ro"><b>8 Componente IPC:</b> Descompunere exactă CORE2 ajustat (65,07%: Alimente procesate, Nealimentare, Servicii) + 5 componente exogene (LFO, Combustibili, Energie, Administrate, Tutun &amp; Alcool).</span><span class="en"><b>8 CPI Components:</b> Exact split into Adjusted CORE2 (65.07%: Processed Food, Non-Energy Goods, Services) + 5 exogenous components (LFO, Fuels, Energy, Administered, Tobacco &amp; Alcohol).</span></li>
+            <li><span class="ro"><b>Tax-Wedge &amp; Forward Curves:</b> Calendar explicit de TVA/accize + curbe forward Brent, TTF și EUR/RON.</span><span class="en"><b>Tax-Wedge &amp; Forward Curves:</b> Explicit VAT/excise calendar + Brent, TTF, and EUR/RON forward curves.</span></li>
+            <li><span class="ro"><b>Modele Structurale:</b> BVAR-SV (priors GLP), NKPC, ARDL-ECM, U-MIDAS, RA-DFM și <b>ServicesWageNKPC</b> specializat pe salarii pentru CORE Servicii.</span><span class="en"><b>Structural Models:</b> BVAR-SV (GLP priors), NKPC, ARDL-ECM, U-MIDAS, RA-DFM, and wage-augmented <b>ServicesWageNKPC</b> for CORE Services.</span></li>
+          </ul>
+        </div>
+        <div class="arch-card gold">
+          <h4><span class="ro">Stratul 3 — Machine Learning Nativ &amp; Ensembling</span><span class="en">Layer 3 — Native Machine Learning &amp; Ensembling</span></h4>
+          <ul>
+            <li><span class="ro"><b>LightGBM Nativ (libomp):</b> Gradient Boosting monoton pe semnale economice (<code>ML_LGBM_MONO</code>), Residual Boosting (<code>ML_RESID_BOOST</code>), cuantile ML, Adaptive Lasso, Elastic Net și Macro RF.</span><span class="en"><b>Native LightGBM (libomp):</b> Economically monotone Gradient Boosting (<code>ML_LGBM_MONO</code>), Residual Boosting (<code>ML_RESID_BOOST</code>), ML quantiles, Adaptive Lasso, Elastic Net, and Macro RF.</span></li>
+            <li><span class="ro"><b>Combinare optimă:</b> Equal, Inverse-RMSE, Dynamic Model Averaging (DMA), Convex Stacking, Predictive Pool și <b>ENS_HORIZON_BLEND</b>.</span><span class="en"><b>Optimal Combination:</b> Equal, Inverse-RMSE, Dynamic Model Averaging (DMA), Convex Stacking, Predictive Pool, and <b>ENS_HORIZON_BLEND</b>.</span></li>
+            <li><span class="ro"><b>Validare strictă:</b> Expanding-window OOS (2018–2026-09) cu teste DM-HLN, Giacomini-White, Pesaran-Timmermann și Model Confidence Set (90%).</span><span class="en"><b>Rigorous Validation:</b> Expanding-window OOS (2018–2026-09) with DM-HLN, Giacomini-White, Pesaran-Timmermann, and Model Confidence Set (90%).</span></li>
+          </ul>
+        </div>
+        <div class="arch-card green">
+          <h4><span class="ro">Stratul 4 — MinT-Shrink, ACI &amp; Refresh Lunar</span><span class="en">Layer 4 — MinT-Shrink, ACI &amp; Monthly Refresh</span></h4>
+          <ul>
+            <li><span class="ro"><b>Coerență Exactă MinT-Shrink:</b> Reconciliere optimală Wickramasuriya et al. (2019) care reduce eroarea contabilă de la 3.05 pp la <b>0.00 pp</b>.</span><span class="en"><b>Exact MinT-Shrink Coherence:</b> Optimal reconciliation (Wickramasuriya et al., 2019) reducing accounting discrepancy from 3.05 pp to <b>0.00 pp</b>.</span></li>
+            <li><span class="ro"><b>Incertitudine Calibrată:</b> Adaptive Conformal Inference (50% / 80% / 90%) cu benzi asimetrice adaptate regimurilor de volatilitate.</span><span class="en"><b>Calibrated Uncertainty:</b> Adaptive Conformal Inference (50% / 80% / 90%) with asymmetric bands adapting to volatility regimes.</span></li>
+            <li><span class="ro"><b>Automatizare Lunară:</b> Pipeline end-to-end cu arhivare datată (<code>history/YYYY-MM</code>), revizuiri vs. luna anterioară, PDF, PPTX, Excel și site static.</span><span class="en"><b>Monthly Automation:</b> End-to-end pipeline with dated archives (<code>history/YYYY-MM</code>), MoM revision diffs, PDF, PPTX, Excel, and static web portal.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ro">Ecuații Structurale Cheie</span><span class="en">Core Structural Equations</span></h3>
+        <div class="eq-card">
+          (1) Accounting Identity &amp; Tax Wedge: &pi;<sub>t</sub><sup>MoM</sup> = &Sigma;<sub>j=1..8</sub> w<sub>j,y(t)</sub> &middot; &pi;<sub>j,t</sub><sup>const-tax</sup> + &tau;<sub>t</sub><sup>VAT/excise</sup><br/>
+          (2) Services Wage NKPC (CORE_SERV): &pi;<sub>t</sub><sup>serv</sup> = &alpha; + &rho;<sub>1</sub>&pi;<sub>t-1</sub><sup>serv</sup> + &rho;<sub>2</sub>&pi;<sub>t-12..t-1</sub><sup>serv</sup> + &beta;<sub>w</sub>&Delta;w<sub>t-k</sub><sup>net</sup> + &beta;<sub>c</sub>&pi;<sub>t-1</sub><sup>CORE2</sup> + &beta;<sub>g</sub>g<sub>t</sub><sup>EA</sup> + &epsilon;<sub>t</sub><br/>
+          (3) BVAR-SV (GLP Priors): y<sub>t</sub> = c + &Sigma;<sub>p=1..P</sub> A<sub>p</sub> y<sub>t-p</sub> + H<sub>t</sub><sup>1/2</sup> u<sub>t</sub>, &nbsp; ln(&sigma;<sub>i,t</sub><sup>2</sup>) = ln(&sigma;<sub>i,t-1</sub><sup>2</sup>) + &eta;<sub>i,t</sub><br/>
+          (4) MinT-Shrink Reconciliation: y&#771;<sub>t+h</sub> = S (S&#7488; W<sub>h</sub><sup>&minus;1</sup> S)<sup>&minus;1</sup> S&#7488; W<sub>h</sub><sup>&minus;1</sup> y&#770;<sub>t+h</sub>, &nbsp; W<sub>h</sub> = &lambda; diag(V<sub>h</sub>) + (1&minus;&lambda;) V<sub>h</sub><br/>
+          (5) Adaptive Conformal Inference: &alpha;<sub>t+1</sub> = &alpha;<sub>t</sub> + &gamma;(&alpha; &minus; err<sub>t</sub>), &nbsp; I<sub>t+h</sub> = [y&#771;<sub>t+h</sub> &minus; q<sub>lo</sub>(&alpha;<sub>t</sub>), &nbsp; y&#771;<sub>t+h</sub> + q<sub>hi</sub>(&alpha;<sub>t</sub>)]<br/>
+          (6) IPC → IAPC Bridge: &pi;<sub>t</sub><sup>HICP</sup> = &mu; + &phi;&pi;<sub>t</sub><sup>IPC</sup> + &delta;&#8201;(&Delta;w<sub>tour,t</sub> + &Delta;e<sub>t</sub><sup>EUR/RON</sup>) + &nu;<sub>t</sub>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3><span class="ro">Structura Coșului IPC (8 Componente BNR, Ponderi 2026 &amp; OOS h=12M)</span><span class="en">CPI Basket Structure (8 NBR Components, 2026 Weights &amp; h=12M OOS)</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="ro">Cod</span><span class="en">Code</span></th>
+                  <th><span class="ro">Componentă</span><span class="en">Component</span></th>
+                  <th><span class="ro">Bloc</span><span class="en">Block</span></th>
+                  <th><span class="ro">Pondere</span><span class="en">Weight</span></th>
+                  <th><span class="ro">Cel mai bun model</span><span class="en">Best Model</span></th>
+                  <th>RMSE</th>
+                  <th>Theil's U</th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b><code>CORE_FOOD_PROC</code></b></td><td><span class="ro">Alimente procesate (CORE)</span><span class="en">Processed Food (CORE)</span></td><td>CORE2 ajustat</td><td><b>25.44%</b></td><td><code>ARDL_ECM</code></td><td>7.339 pp</td><td>nan</td></tr>
+<tr><td><b><code>CORE_NEIG</code></b></td><td><span class="ro">Nealimentare (CORE)</span><span class="en">Non-Energy Ind. Goods (CORE)</span></td><td>CORE2 ajustat</td><td><b>22.60%</b></td><td><code>NKPC</code></td><td>2.937 pp</td><td>nan</td></tr>
+<tr><td><b><code>CORE_SERV</code></b></td><td><span class="ro">Servicii (CORE)</span><span class="en">Services (CORE)</span></td><td>CORE2 ajustat</td><td><b>17.03%</b></td><td><code>SERVICES_WAGE_NKPC</code></td><td>2.170 pp</td><td>0.828</td></tr>
+<tr><td><b><code>EXOG_LFO</code></b></td><td><span class="ro">LFO (Alimente volatile)</span><span class="en">Volatile Food (LFO)</span></td><td>LFO (Alimente volatile)</td><td><b>5.82%</b></td><td><code>EXOG_LFO_MODEL</code></td><td>8.565 pp</td><td>nan</td></tr>
+<tr><td><b><code>EXOG_FUELS</code></b></td><td><span class="ro">Combustibili</span><span class="en">Fuels</span></td><td>Combustibili</td><td><b>8.38%</b></td><td><code>EXOG_FUELS_MODEL</code></td><td>12.112 pp</td><td>nan</td></tr>
+<tr><td><b><code>EXOG_ENERGY</code></b></td><td><span class="ro">Energie electrică &amp; gaze</span><span class="en">Electricity &amp; Gas</span></td><td>Energie electrica &amp; gaze</td><td><b>6.16%</b></td><td><code>EXOG_ENERGY_MODEL</code></td><td>17.237 pp</td><td>nan</td></tr>
+<tr><td><b><code>EXOG_ADMIN</code></b></td><td><span class="ro">Prețuri administrate</span><span class="en">Administered Prices</span></td><td>Administrate</td><td><b>7.49%</b></td><td><code>EXOG_ADMIN_MODEL</code></td><td>4.489 pp</td><td>nan</td></tr>
+<tr><td><b><code>EXOG_TOB_ALC</code></b></td><td><span class="ro">Tutun &amp; alcool</span><span class="en">Tobacco &amp; Alcohol</span></td><td>Tutun &amp; Alcool</td><td><b>7.08%</b></td><td><code>AO_12M</code></td><td>2.028 pp</td><td>1.000</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><span class="ro">Audit Coerență Ierarhică MinT-Shrink</span><span class="en">MinT-Shrink Hierarchical Coherence Audit</span></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="ro">Orizont</span><span class="en">Horizon</span></th>
+                  <th>N</th>
+                  <th><span class="ro">Pre-MinT (medie)</span><span class="en">Pre-MinT (mean)</span></th>
+                  <th><span class="ro">Pre-MinT (max)</span><span class="en">Pre-MinT (max)</span></th>
+                  <th><span class="ro">Post-MinT (max)</span><span class="en">Post-MinT (max)</span></th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b>h=1M</b></td><td>105</td><td>0.166 pp</td><td><span class="delta-up">1.381 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr>
+<tr><td><b>h=3M</b></td><td>103</td><td>0.329 pp</td><td><span class="delta-up">2.190 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr>
+<tr><td><b>h=6M</b></td><td>100</td><td>0.563 pp</td><td><span class="delta-up">3.052 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr>
+<tr><td><b>h=12M</b></td><td>94</td><td>0.805 pp</td><td><span class="delta-up">2.832 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr>
+<tr><td><b>h=18M</b></td><td>88</td><td>0.726 pp</td><td><span class="delta-up">1.235 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr>
+<tr><td><b>h=24M</b></td><td>82</td><td>0.789 pp</td><td><span class="delta-up">1.710 pp</span></td><td><span class="pill-pass">0.00e+00 pp (PASS)</span></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><span class="ro">Diagrame Statice de Referință (Research Paper)</span><span class="en">Static Reference Figures (Research Paper)</span></h3>
+        <div class="preview-grid">
+          <img class="preview-img" src="images/paper_architecture_diagram.png" alt="Arhitectura modelului de prognoza a inflatiei" />
+          <img class="preview-img" src="images/paper_oos_rmse_horizons.png" alt="Comparatie RMSE out-of-sample pe orizonturi" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="descarcari">
+      <h2 class="sec-title"><span class="ro">4. Research Paper, Prezentare, Rapoarte Excel &amp; Date</span><span class="en">4. Research Paper, Presentation, Excel Reports &amp; Data</span></h2>
+      <p class="sec-sub"><span class="ro">Toate livrabilele finale ale modelului RO-INFL / BNR sunt disponibile pentru descărcare directă din acest portal static.</span><span class="en">All final deliverables of the RO-INFL / NBR platform are available for direct download from this self-contained portal.</span></p>
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div>
+            <h4><span class="ro">Research Paper Academic (PDF, 18 pag.)</span><span class="en">Academic Research Paper (PDF, 18 pp.)</span></h4>
+            <p><span class="ro">Review al literaturii, arhitectura pe 4 straturi, 18 ecuații vectoriale, teste statistice DM/GW/PT/MCS și analiza rezultatelor pe scenarii.</span><span class="en">Literature review, 4-layer architecture, 18 vector equations, DM/GW/PT/MCS statistical tests, and scenario analysis.</span></p>
+          </div>
+          <a class="dl-link" href="downloads/Research_Paper_Inflatie_Romania_12_24M.pdf" target="_blank" rel="noopener"><span class="ro">Descarcă Research Paper (.pdf)</span><span class="en">Download Research Paper (.pdf)</span></a>
+        </div>
+        <div class="dl-card gold">
+          <div>
+            <h4><span class="ro">Prezentare PowerPoint (PPTX, 16 slide-uri)</span><span class="en">PowerPoint Deck (PPTX, 16 slides)</span></h4>
+            <p><span class="ro">Prezentare executivă 16:9 complet editabilă cu note de vorbitor, diagrame, fan charts, SHAP, IRF-uri și comparație pe scenarii.</span><span class="en">Editable 16:9 executive slide deck with speaker notes, diagrams, fan charts, SHAP, IRFs, and scenario comparison.</span></p>
+          </div>
+          <a class="dl-link" href="downloads/Prezentare_Model_Inflatie_Romania.pptx" download><span class="ro">Descarcă Prezentare (.pptx)</span><span class="en">Download Presentation (.pptx)</span></a>
+        </div>
+        <div class="dl-card green">
+          <div>
+            <h4><span class="ro">Rapoarte Operaționale Excel (.xlsx)</span><span class="en">Operational Excel Workbooks (.xlsx)</span></h4>
+            <p><span class="ro">Serii lunare reconciliate, benzi Conformal ACI, contribuții BNR, validare OOS și teste statistice pentru fiecare scenariu.</span><span class="en">Reconciled monthly forecasts, Conformal ACI bands, NBR component contributions, OOS validation, and statistical tests per scenario.</span></p>
+          </div>
+          <div>
+            <a class="dl-link" href="downloads/Inflatie_Romania_Raport_Operational_baseline.xlsx" download><span class="ro">Descarcă Baseline (.xlsx)</span><span class="en">Download Baseline (.xlsx)</span></a>
+            <div class="dl-sublinks">
+              <a href="downloads/Inflatie_Romania_Raport_Operational_adverse_energy.xlsx" download>Adverse Energy (.xlsx)</a>
+              <a href="downloads/Inflatie_Romania_Raport_Operational_disinflation_fast.xlsx" download>Disinflation Fast (.xlsx)</a>
+            </div>
+          </div>
+        </div>
+        <div class="dl-card navy">
+          <div>
+            <h4><span class="ro">Date Scenarii 24M &amp; Sinteză Comparativă</span><span class="en">24M Scenario Data &amp; Comparative Brief</span></h4>
+            <p><span class="ro">Export CSV complet pe cele 3 scenarii (24 luni × 6 ținte) și raportul executiv comparativ în format Markdown.</span><span class="en">Complete CSV export across all 3 scenarios (24 months × 6 targets) and comparative executive brief in Markdown.</span></p>
+          </div>
+          <div>
+            <a class="dl-link" href="downloads/phase6_scenario_comparison_24m.csv" download><span class="ro">Descarcă Date Scenarii (.csv)</span><span class="en">Download Scenario Data (.csv)</span></a>
+            <div class="dl-sublinks">
+              <a href="downloads/Raport_Comparativ_Scenarii.md" download><span class="ro">Raport Comparativ (.md)</span><span class="en">Comparative Brief (.md)</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-spaced">
+        <div class="bib-header">
+          <h3><span class="ro">Citare Recomandată (BibTeX)</span><span class="en">Recommended Citation (BibTeX)</span></h3>
+          <button type="button" class="btn" id="btnCopyBib"><span class="ro">Copiază BibTeX</span><span class="en">Copy BibTeX</span></button>
+        </div>
+        <pre class="bib-box" id="bibText">@techreport{codirlasu2026roinfl,
+  author      = {Codirlașu, Adrian},
+  title       = {Prognoza Hibridă Econometric--ML a Inflației în România pe Orizontul 12--24 Luni},
+  institution = {RO-INFL/BNR Inflation Forecasting Project},
+  year        = {2026},
+  url         = {https://adicodirlasu.github.io/ro-inflation-model/},
+  note        = {Hierarchical MinT-Shrink &amp; Conformal ACI Pipeline}
+}</pre>
+        <span id="copyStatus" class="copy-status"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b><span class="ro">RO-INFL / BNR România</span><span class="en">RO-INFL / NBR Romania</span></b> &bull;
+    <span class="ro">Autor:</span><span class="en">Author:</span> Adrian Codirlașu (<a href="https://github.com/adicodirlasu" target="_blank" rel="noopener">@adicodirlasu</a>) &bull;
+    <span class="ro">Date oficiale: INS, BNR, Eurostat, BCE, EEX, CFA România</span><span class="en">Official Data: INS, NBR, Eurostat, ECB, EEX, CFA Romania</span> &bull;
+    <a href="https://github.com/adicodirlasu/ro-inflation-model" target="_blank" rel="noopener"><span class="ro">Repository GitHub</span><span class="en">GitHub Repository</span></a> &bull;
+    <span class="ro">Actualizat automat lunar</span><span class="en">Automatically refreshed monthly</span> (2026-12-15)
+  </footer>
+</body>
+</html>

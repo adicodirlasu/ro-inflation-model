@@ -1,0 +1,11 @@
+scenario_name: "baseline"
+horizon_months: 24
+target_band:
+  bnr_target_pct: 2.5
+  tolerance_pp: 1.0
+
+exogenous_assumptions:
+  brent_usd_bbl_24m_anchor: 75.0
+  ttf_eur_mwh_24m_anchor: 32.0
+  eurron_annual_drift_pct: 1.0
+  notes: "Scenariu de baza pana la integrarea curbelor forward ICE Brent, TTF si OPCOM."

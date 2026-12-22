@@ -1,0 +1,82 @@
+# Calendar istoric si prospectiv al socurilor fiscale si de reglementare din Romania.
+# Contributiile (mom_impact_pp) reprezinta efectul contabil de runda I in puncte procentuale MoM
+# asupra componentei afectate, folosit pentru curatarea seriei la taxe constante.
+
+events:
+  - id: "VAT_FOOD_2015"
+    date: "2015-06"
+    kind: "VAT"
+    description: "Reducerea cotei de TVA la alimente de la 24% la 9%"
+    impacts_pp:
+      CORE_FOOD_PROC: -7.80
+      EXOG_LFO: -7.80
+      EXOG_TOB_ALC: -4.20
+
+  - id: "VAT_STD_2016"
+    date: "2016-01"
+    kind: "VAT"
+    description: "Reducerea cotei standard de TVA de la 24% la 20%"
+    impacts_pp:
+      CORE_NEIG: -2.40
+      CORE_SERV: -2.10
+      EXOG_FUELS: -2.50
+      EXOG_ENERGY: -2.50
+
+  - id: "VAT_STD_2017"
+    date: "2017-01"
+    kind: "VAT"
+    description: "Reducerea cotei standard de TVA de la 20% la 19%"
+    impacts_pp:
+      CORE_NEIG: -0.60
+      CORE_SERV: -0.50
+      EXOG_FUELS: -0.65
+
+  - id: "ENERGY_CAP_OUG27_2022"
+    date: "2022-04"
+    kind: "ENERGY_REGIME"
+    description: "Intrare regim plafonare energie electrica si gaze OUG 27/2022"
+    impacts_pp:
+      EXOG_ENERGY: -8.50
+
+  - id: "VAT_HORECA_2023"
+    date: "2023-01"
+    kind: "VAT"
+    description: "Majorarea TVA HORECA de la 5% la 9% si modificari accize"
+    impacts_pp:
+      CORE_SERV: 0.45
+      EXOG_TOB_ALC: 1.20
+
+  - id: "FISCAL_PKG_2024"
+    date: "2024-01"
+    kind: "EXCISE"
+    description: "Majorare accize carburanti, tutun si bauturi cu zahar / TVA"
+    impacts_pp:
+      CORE_FOOD_PROC: 0.35
+      EXOG_FUELS: 2.10
+      EXOG_TOB_ALC: 2.30
+
+  - id: "ENERGY_LIBERALIZATION_2025"
+    date: "2025-07"
+    kind: "ENERGY_REGIME"
+    description: "Eliminarea plafonarii preturilor la energia electrica"
+    impacts_pp:
+      EXOG_ENERGY: 18.50
+
+  - id: "FISCAL_CONSOLIDATION_2025"
+    date: "2025-08"
+    kind: "VAT"
+    description: "Pachet consolidare fiscal-bugetara: majorare cote TVA si accize"
+    impacts_pp:
+      CORE_FOOD_PROC: 1.15
+      CORE_NEIG: 1.35
+      CORE_SERV: 1.25
+      EXOG_FUELS: 3.10
+      EXOG_TOB_ALC: 2.80
+
+  - id: "EXCISE_INDEXATION_2026"
+    date: "2026-01"
+    kind: "EXCISE"
+    description: "Actualizare anuala accize tutun, alcool si carburanti"
+    impacts_pp:
+      EXOG_FUELS: 1.40
+      EXOG_TOB_ALC: 1.90

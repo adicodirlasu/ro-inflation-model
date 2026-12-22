@@ -1,0 +1,83 @@
+# Structura ierarhica dubla a inflatiei pentru Romania (BNR 8 blocuri + INS 3 grupe + IAPC ECOICOP v2)
+# Nota: LFO = Legume, Fructe, Oua (alimente volatile conform metodologiei BNR).
+
+bnr_components:
+  - code: "CORE_FOOD_PROC"
+    name: "Alimente procesate"
+    group_bnr: "CORE2_AJUSTAT"
+    group_ins: "FOOD"
+    hicp_proxy: "FOOD_P"
+    description: "Produse alimentare procesate incluse in CORE2 ajustat"
+  - code: "CORE_NEIG"
+    name: "Marfuri nealimentare core"
+    group_bnr: "CORE2_AJUSTAT"
+    group_ins: "NON_FOOD"
+    hicp_proxy: "IGD_NNRG"
+    description: "Bunuri industriale nealimentare excluzand energie, combustibili, administrate si tutun"
+  - code: "CORE_SERV"
+    name: "Servicii de piata core"
+    group_bnr: "CORE2_AJUSTAT"
+    group_ins: "SERVICES"
+    hicp_proxy: "SERV"
+    description: "Servicii de piata excluzand tarifele administrate"
+  - code: "EXOG_LFO"
+    name: "LFO (Legume, Fructe, Oua)"
+    group_bnr: "EXOGENOUS"
+    group_ins: "FOOD"
+    hicp_proxy: "FOOD_NP"
+    description: "Produse agroalimentare sezoniere cu volatilitate ridicata"
+  - code: "EXOG_FUELS"
+    name: "Combustibili"
+    group_bnr: "EXOGENOUS"
+    group_ins: "NON_FOOD"
+    hicp_proxy: "NRG"
+    description: "Benzina, motorina, GPL"
+  - code: "EXOG_ENERGY"
+    name: "Produse energetice"
+    group_bnr: "EXOGENOUS"
+    group_ins: "NON_FOOD"
+    hicp_proxy: "NRG"
+    description: "Energie electrica, gaze naturale, energie termica"
+  - code: "EXOG_ADMIN"
+    name: "Preturi administrate"
+    group_bnr: "EXOGENOUS"
+    group_ins: "SERVICES"
+    hicp_proxy: "SERV"
+    description: "Apa, canal, salubritate, medicamente compensate, transport subventionat"
+  - code: "EXOG_TOB_ALC"
+    name: "Tutun si bauturi alcoolice"
+    group_bnr: "EXOGENOUS"
+    group_ins: "NON_FOOD"
+    hicp_proxy: "FOOD_P"
+    description: "Produse dominate de calendarul fiscal al accizelor"
+
+# Ponderi oficiale INS/BNR in cosul IPC (% din total = 100.00),
+# extrase direct din subcomponente_ipc_calculate.csv (coeficient_din_10000 / 100).
+annual_ipc_weights:
+  "2024":
+    CORE_FOOD_PROC: 25.81
+    CORE_NEIG: 20.79
+    CORE_SERV: 15.47
+    EXOG_LFO: 5.83
+    EXOG_FUELS: 9.46
+    EXOG_ENERGY: 8.30
+    EXOG_ADMIN: 6.94
+    EXOG_TOB_ALC: 7.40
+  "2025":
+    CORE_FOOD_PROC: 26.35
+    CORE_NEIG: 21.75
+    CORE_SERV: 16.30
+    EXOG_LFO: 6.02
+    EXOG_FUELS: 8.47
+    EXOG_ENERGY: 7.06
+    EXOG_ADMIN: 6.94
+    EXOG_TOB_ALC: 7.11
+  "2026":
+    CORE_FOOD_PROC: 25.44
+    CORE_NEIG: 22.60
+    CORE_SERV: 17.03
+    EXOG_LFO: 5.82
+    EXOG_FUELS: 8.38
+    EXOG_ENERGY: 6.16
+    EXOG_ADMIN: 7.49
+    EXOG_TOB_ALC: 7.08

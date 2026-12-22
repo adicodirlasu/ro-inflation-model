@@ -1,0 +1,24 @@
+# Medii virtuale si cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Date brute, proprietare, vintage-uri si fisiere de sistem
+data/raw/
+data/manual/
+data/vintages/
+data/processed/*.parquet
+data/processed/*.csv
+reports/*
+!reports/.gitkeep
+*Mac mini*.md
+*Mac mini*.pdf
+*Mac mini*.png
+.DS_Store

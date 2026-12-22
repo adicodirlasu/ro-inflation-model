@@ -1,0 +1,177 @@
+# Calendarul real de disponibilitate a datelor (Ragged-Edge Alignment)
+# publication_lag_days: numarul de zile calendaristice dupa sfarsitul perioadei de referinta
+# pana la publicarea oficiala a indicatorului.
+
+default_monthly_lag_days: 45
+
+series_lags:
+  # Disponibil in timp real (T+0)
+  EURRON:
+    frequency: "M"
+    publication_lag_days: 0
+  USDRON:
+    frequency: "M"
+    publication_lag_days: 0
+  EURUSD:
+    frequency: "M"
+    publication_lag_days: 0
+  ROBOR_3M:
+    frequency: "M"
+    publication_lag_days: 0
+  RO_POLICY:
+    frequency: "M"
+    publication_lag_days: 0
+  ECB_POLICY:
+    frequency: "M"
+    publication_lag_days: 0
+  EURIBOR_3M:
+    frequency: "M"
+    publication_lag_days: 0
+  BRENT:
+    frequency: "M"
+    publication_lag_days: 1
+  TTF:
+    frequency: "M"
+    publication_lag_days: 1
+  EEX_BASE_M1:
+    frequency: "M"
+    publication_lag_days: 1
+  EEX_BASE_Q1:
+    frequency: "M"
+    publication_lag_days: 1
+  EEX_BASE_Y1:
+    frequency: "M"
+    publication_lag_days: 1
+  MATIF_GRAU:
+    frequency: "M"
+    publication_lag_days: 1
+  MATIF_PORUMB:
+    frequency: "M"
+    publication_lag_days: 1
+  MATIF_RAPITA:
+    frequency: "M"
+    publication_lag_days: 1
+
+  # Sondaje DG ECFIN si CFA Romania
+  DG_ECFIN_SURVEYS:
+    frequency: "M"
+    publication_lag_days: 0
+  CFA_INDICATOR:
+    frequency: "M"
+    publication_lag_days: 5
+  CFA_INFLATION_12M:
+    frequency: "M"
+    publication_lag_days: 5
+  CFA_EURRON_6M:
+    frequency: "M"
+    publication_lag_days: 5
+  CFA_EURRON_12M:
+    frequency: "M"
+    publication_lag_days: 5
+
+  # Preturi de consum INS si BNR (11-14 ale lunii urmatoare)
+  RO_CPI_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  RO_CPI_YOY:
+    frequency: "M"
+    publication_lag_days: 12
+  IPC_TOTAL_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  IPC_TRIMMED_MEAN_15_MOM:
+    frequency: "M"
+    publication_lag_days: 12
+  IPC_MEDIAN_MOM:
+    frequency: "M"
+    publication_lag_days: 12
+  IPC_DIFFUSION_GT3:
+    frequency: "M"
+    publication_lag_days: 12
+  IPC_DIFFUSION_GT5:
+    frequency: "M"
+    publication_lag_days: 12
+  CORE2_AJUSTAT_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  CORE_FOOD_PROC_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  CORE_NEIG_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  CORE_SERV_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  EXOG_LFO_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  EXOG_FUELS_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  EXOG_ENERGY_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  EXOG_ADMIN_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  EXOG_TOB_ALC_INDEX:
+    frequency: "M"
+    publication_lag_days: 12
+  BNR_CORE2_AJUSTAT_AA:
+    frequency: "M"
+    publication_lag_days: 14
+  RO_CORE:
+    frequency: "M"
+    publication_lag_days: 18
+
+  # Eurostat HICP (17-19 ale lunii urmatoare)
+  IAPC_CP00_INDEX:
+    frequency: "M"
+    publication_lag_days: 18
+  IAPC_CORE_INDEX:
+    frequency: "M"
+    publication_lag_days: 18
+  RO_HICP:
+    frequency: "M"
+    publication_lag_days: 18
+  RO_HICP_INDEX:
+    frequency: "M"
+    publication_lag_days: 18
+  EA_HICP:
+    frequency: "M"
+    publication_lag_days: 17
+  EA_HICP_INDEX:
+    frequency: "M"
+    publication_lag_days: 17
+
+  # Economie reala & Piata muncii (decalaj 30-45 zile)
+  RO_PPI:
+    frequency: "M"
+    publication_lag_days: 33
+  RO_IPI_INDEX:
+    frequency: "M"
+    publication_lag_days: 42
+  RO_RETAIL_INDEX:
+    frequency: "M"
+    publication_lag_days: 36
+  RO_SERVICES_POP_INDEX:
+    frequency: "M"
+    publication_lag_days: 43
+  RO_CONSTRUCTION_INDEX:
+    frequency: "M"
+    publication_lag_days: 45
+  RO_NET_WAGE:
+    frequency: "M"
+    publication_lag_days: 43
+  RO_UNEMPLOYMENT_SA:
+    frequency: "M"
+    publication_lag_days: 32
+  RO_REER:
+    frequency: "M"
+    publication_lag_days: 20
+
+  # PIB Trimestrial (disponibil la ~45 zile flash / ~68 zile provizoriu dupa sfarsitul trimestrului)
+  RO_GDP_Q:
+    frequency: "Q"
+    publication_lag_days: 65

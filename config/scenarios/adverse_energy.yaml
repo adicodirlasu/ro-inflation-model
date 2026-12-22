@@ -1,0 +1,18 @@
+scenario_name: "adverse_energy"
+horizon_months: 24
+target_band:
+  bnr_target_pct: 2.5
+  tolerance_pp: 1.0
+
+exogenous_assumptions:
+  brent_usd_bbl_24m_anchor: 95.0
+  ttf_eur_mwh_24m_anchor: 50.0
+  eurron_annual_drift_pct: 3.0
+  brent_shock_pct: 25.0
+  ttf_shock_pct: 40.0
+  eex_shock_pct: 30.0
+  matif_shock_pct: 12.0
+  eurron_shock_pct: 3.0
+  cfa_shift_pp: 1.25
+  shock_ramp_months: 3
+  notes: "Scenariu advers de stres energetic (+25% Brent, +40% TTF, +30% EEX, +3% EUR/RON si +1.25 pp anticipatii)."
